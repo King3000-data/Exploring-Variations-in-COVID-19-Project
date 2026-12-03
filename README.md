@@ -63,7 +63,6 @@ src/covid_mortality/
   plots.py      README figures
   pipeline.py   end-to-end CLI
 data/           yearly extract of the 2023-06-25 CDC release (370 KB, gzip)
-reports/        original written report (PDF)
 tests/          pytest suite (synthetic data)
 ```
 
