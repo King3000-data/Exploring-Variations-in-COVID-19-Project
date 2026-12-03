@@ -1,57 +1,76 @@
-# COVID-19 Mortality Analysis
+# Exploring Variations in U.S. COVID-19 Mortality
 
-This repository contains an extensive analysis of the "Conditions Contribiting to COVID-19 Deaths by State and Age: Provisional 2020-2023" dataset. 
-The analysis focuses on the impact of age, specific respiratory conditions, and yearly trends on COVID-19 mortality rates in the United States. 
-The aim of this project is to deepen our understanding of the factors that influence COVID-19 mortality and provide actionable insights to inform 
-public health interventions.
+[![CI](https://github.com/King3000-data/Exploring-Variations-in-COVID-19-Project/actions/workflows/ci.yml/badge.svg)](https://github.com/King3000-data/Exploring-Variations-in-COVID-19-Project/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.11%20%7C%203.13-blue)
+![SciPy](https://img.shields.io/badge/SciPy-hypothesis%20testing-8caae6)
+[![Tableau](https://img.shields.io/badge/Tableau-live%20dashboard-E97627)](https://public.tableau.com/views/ExploringVariationsinCOVID-19MortalityAnAnalysisofUnderlyingConditionsandAgeGroups/ExploringVariationsinCOVID-19MortalityAnAnalysisofUnderlyingConditionsandAgeGroups)
 
-## Table of Contents
+**How did COVID-19 mortality vary by age, by year, and by the other conditions listed on the death certificate?** This project tests three hypotheses on the CDC/NCHS record of 1.09 million U.S. COVID-19 deaths from 2020 to 2022 and visualizes the results in Python and Tableau.
 
-- ANOVA Testing: [ANOVA Testing for COVID-19.py](ANOVA%20Testing%20for%20COVID-19.py)
-- Cleaned Dataset: [Cleaned_Conditions_Contributing_to_COVID-19_Deaths__by_State_and_Age__Provisional_2020-2023.csv](Cleaned_Conditions_Contributing_to_COVID-19_Deaths__by_State_and_Age__Provisional_2020-2023.csv)
-- Original Dataset: [Conditions_Contributing_to_COVID-19_Deaths__by_State_and_Age__Provisional_2020-2023.csv](Conditions_Contributing_to_COVID-19_Deaths__by_State_and_Age__Provisional_2020-2023.csv)
-- Data Analysis: [COVID19_Data_Analysis.py](COVID19_Data_Analysis.py)
-- Data Preprocessing: [COVID19_Mortality_Data_Cleaning.py](COVID19_Mortality_Data_Cleaning.py)
-- Report: [Exploring Variations in COVID.pdf](Exploring%20Variations%20in%20COVID.pdf)
+![COVID-19 deaths by age and year](figures/year-age-heatmap.png)
 
-## Data Description
+## Key findings
 
-The dataset offers comprehensive details related to COVID-19 fatalities across the United States from 2020 to 2023. 
-Key columns include demographic details, health conditions, COVID-19 specific variables, and other relevant information. 
+1. **Age is the dominant factor.** People 65 and older account for **75%** of deaths, and the 85+ group alone accounts for 27%. People under 35 account for 1.5%.
+2. **2021 was the deadliest year for every group under 85.** For people 85+, 2020 was worse. Deaths fell sharply in 2022 across every age group.
+3. **Pneumonia is the leading companion condition.** Influenza and pneumonia appear on **47%** of COVID-19 death certificates, about four times as often as chronic lower respiratory disease (9%). The next most common are respiratory failure (38%), hypertension (19%) and diabetes (15%).
 
-## Data Preprocessing
+![Conditions listed on COVID-19 death certificates](figures/contributing-conditions.png)
 
-The dataset underwent extensive preprocessing to ensure its suitability for subsequent analysis. 
-This includes handling missing data, data transformation, and filtering based on the formulated hypotheses.
+## Hypothesis tests
 
-## Exploratory Data Analysis
+| Hypothesis | Test | Statistic | p-value | Effect size | n |
+| --- | --- | ---: | ---: | --- | ---: |
+| H1: deaths differ by age group | Kruskal-Wallis | 630.5 | 6.5e-132 | ε² = 0.54 (large) | 1,158 state-year-age cells |
+| H1 (as in the original report) | One-way ANOVA on log counts | 196.0 | 4.0e-191 | η² = 0.54 (large) | 1,158 |
+| H2: influenza and pneumonia is more common than CLRD | Wilcoxon signed-rank, paired by state-year | 0 | 3.5e-27 | median ratio 4.1× | 156 state-years |
+| H3: deaths differ across 2020–2022 | Friedman, paired by state | 56.6 | 5.2e-13 | Kendall's W = 0.54 | 52 jurisdictions |
 
-Visualizations were created to understand the distribution and trends in the data, focusing on the role of age, specific respiratory conditions, 
-and yearly trends on COVID-19 fatalities.
+All three hypotheses are supported. A Wilcoxon statistic of 0 means influenza and pneumonia outnumbered CLRD in **every** state and year.
 
-## Hypothesis Testing
+**Why these tests:** death counts are heavily right-skewed and scale with state population, so the main tests are rank-based (no normality assumption), and states are paired with themselves where possible. ANOVA on log counts is kept next to H1 for comparison with the original 2023 report. It reaches the same conclusion.
 
-An Analysis of Variance (ANOVA) test was conducted to determine if there are any significant differences in COVID-19 mortality rates across various age groups. 
+**Data handling:** only the yearly rows are used. The monthly and cumulative rows repeat the same deaths. The national "United States" row is used for totals but excluded from the tests, so deaths aren't counted twice. New York City is merged into New York State. NCHS suppresses counts between 1 and 9, which are left out. This mostly affects the youngest age groups in small states, and it makes the age effect slightly conservative. 2023 covers January to June only, so it appears in the heatmap but not in the year test.
 
-## Results and Conclusion
+![Deaths by age group](figures/deaths-by-age.png)
 
-The analysis provides strong evidence to affirm the proposed hypotheses, revealing significant differences in COVID-19 fatalities based on age, 
-presence of specific respiratory conditions, and year. Detailed results and conclusions are presented in the report 'Exploring Variations in COVID.pdf' 
-available in the project files.
+## Run it
 
-## Project Files
+```bash
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+PYTHONPATH=src python -m covid_mortality.pipeline            # uses the bundled 2023-06-25 snapshot
+PYTHONPATH=src python -m covid_mortality.pipeline --refresh  # downloads the latest CDC release first
+```
 
-- `COVID19_Mortality_Data_Cleaning.py`: Python script used for data preprocessing and cleaning.
-- `ANOVA_Testing_for_COVID-19.py`: Python script used for conducting the ANOVA test.
-- `COVID19_Data_Analysis.py`: Python script used for overall data analysis.
-- `Conditions_Contributing_to_COVID-19_Deaths_by_State_and_Age_Provisional_2020-2023.csv`: Original dataset used for the analysis.
-- `Cleaned_Conditions_Contributing_to_COVID-19_Deaths_by_State_and_Age_Provisional_2020-2023.csv`: Cleaned dataset, output of the data cleaning script.
-- `Exploring Variations in COVID.pdf`: Final report containing detailed analysis, results, and conclusions.
+Outputs go to `output/` (test table, deaths by age, condition shares) and `figures/`.
 
-## Tableau Dashboard
+## Tests
 
-An interactive dashboard was created using Tableau to visualize the analysis results. The dashboard provides an intuitive and easy way to understand the data 
-and the findings. You can access the Tableau dashboard [here](https://public.tableau.com/views/ExploringVariationsinCOVID-19MortalityAnAnalysisofUnderlyingConditionsandAgeGroups/ExploringVariationsinCOVID-19MortalityAnAnalysisofUnderlyingConditionsandAgeGroups?:language=en-US&:display_count=n&:origin=viz_share_link).
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
 
-Please feel free to explore the code and reach out with any questions or suggestions. Happy exploring!
+The tests build a synthetic dataset with known age, year and condition effects. They check that comma-formatted counts parse correctly, that aggregate and monthly rows are excluded, that NYC is merged into New York, and that each test detects its built-in effect. CI runs them on Python 3.11 and 3.13.
 
+## Project structure
+
+```
+src/covid_mortality/
+  data.py       load, clean, de-duplicate jurisdictions, refresh from CDC
+  analysis.py   H1–H3 tests and effect sizes, national summaries
+  plots.py      README figures
+  pipeline.py   end-to-end CLI
+data/           yearly extract of the 2023-06-25 CDC release (370 KB, gzip)
+reports/        original written report (PDF)
+tests/          pytest suite (synthetic data)
+```
+
+## Data
+
+National Center for Health Statistics, [*Conditions Contributing to COVID-19 Deaths, by State and Age, Provisional 2020–2023*](https://data.cdc.gov/d/hk9y-quqm). Public domain (U.S. Government work). The counts are provisional and may differ from later releases.
+
+## Author
+
+**Jared King**: [portfolio](https://portfolio-jk-xi.vercel.app) · [LinkedIn](https://www.linkedin.com/in/jarednking/)

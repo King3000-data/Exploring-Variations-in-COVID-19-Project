@@ -1,0 +1,13 @@
+[project]
+name = "covid-mortality"
+version = "2.0.0"
+description = "Hypothesis testing on U.S. COVID-19 mortality by age, year and condition"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+src = ["src", "tests"]
