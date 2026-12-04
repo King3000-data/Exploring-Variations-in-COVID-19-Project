@@ -14,6 +14,9 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 SNAPSHOT = ROOT / "data" / "covid_conditions_by_year_2023-06-25.csv.gz"
+# U.S. Census Bureau, Vintage 2025 resident population estimates (NC-EST2025-AGESEX-RES, both sexes),
+# July 1 of each year, summed from single years of age into the NCHS age groups.
+POPULATION = ROOT / "data" / "us_population_by_age_2020-2023.csv"
 CDC_CSV = "https://data.cdc.gov/api/views/hk9y-quqm/rows.csv?accessType=DOWNLOAD"
 
 AGE_ORDER = ["0-24", "25-34", "35-44", "45-54", "55-64", "65-74", "75-84", "85+"]
@@ -48,6 +51,13 @@ def load(path: Path = SNAPSHOT) -> pd.DataFrame:
         }
     )
     return df.reset_index(drop=True)
+
+
+def load_population(path: Path = POPULATION) -> pd.DataFrame:
+    """Population by NCHS age group (rows) and year (int columns)."""
+    pop = pd.read_csv(path, index_col="AgeGroup")
+    pop.columns = pop.columns.astype(int)
+    return pop.reindex(AGE_ORDER)
 
 
 def national(df: pd.DataFrame) -> pd.DataFrame:

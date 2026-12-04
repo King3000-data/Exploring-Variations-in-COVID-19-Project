@@ -64,17 +64,17 @@ def test_by_state_drops_aggregate_and_merges_nyc(snapshot):
 
 def test_hypotheses_detect_built_in_effects(snapshot):
     st = data.by_state(data.load(snapshot))
-    kw, an = analysis.test_age(st)
-    assert kw.p_value < 1e-6 and an.p_value < 1e-6
+    trend, omnibus = analysis.test_age(st)
+    assert trend.p_value < 1e-6 and omnibus.p_value < 1e-6
     cond = analysis.test_conditions(st)
     assert cond.p_value < 0.01
     years = analysis.test_years(st)
     assert years.p_value < 0.01
     table = analysis.run_all(st)
     assert list(table["Hypothesis"]) == [
-        "H1 Age group",
-        "H1 Age group",
-        "H2 Flu/pneumonia vs CLRD",
+        "H1 Deaths rise with age",
+        "H1 Deaths differ by age",
+        "H2 Flu/pneumonia > CLRD",
         "H3 Year (2020-2022)",
     ]
 
@@ -91,3 +91,41 @@ def test_snapshot_shipped_with_repo_loads():
     df = data.load()
     assert len(df) > 40_000
     assert df["Year"].max() == 2023
+
+
+def test_suppressed_cells_are_ranked_below_reported_ones(snapshot):
+    df = data.load(snapshot)
+    young = (df["AgeGroup"] == "0-24") & (df["State"] == "State 0") & (df["Condition"] == analysis.COVID)
+    df.loc[young, ["CovidDeaths", "Suppressed"]] = [np.nan, True]
+    blocks = analysis.age_blocks(data.by_state(df))
+    assert blocks.loc[("State 0", 2021), "0-24"] == analysis.SUPPRESSED_FILL
+    assert len(blocks) == (len(STATES) + 1) * 3  # no state-year dropped (NYC becomes New York)
+
+
+def test_holm_adjustment():
+    adj = analysis.holm([0.01, 0.04, 0.03])
+    assert adj == pytest.approx([0.03, 0.06, 0.06])
+
+
+def test_age_rates_use_population_denominator(snapshot):
+    nat = data.national(data.load(snapshot))
+    pop = pd.DataFrame({y: [1_000_000] * len(data.AGE_ORDER) for y in [2020, 2021, 2022, 2023]}, index=data.AGE_ORDER)
+    rates = analysis.age_rates(nat, pop)
+    expected = rates["Deaths"] / 3_000_000 * 1e5
+    assert rates["Rate"].to_numpy() == pytest.approx(expected.to_numpy())
+    assert rates["RateRatio"].iloc[0] == 1
+    assert rates["ShareOfDeaths"].sum() == pytest.approx(1)
+    assert (rates["RateLow"] < rates["Rate"]).all() and (rates["Rate"] < rates["RateHigh"]).all()
+
+
+def test_year_posthoc_counts_states(snapshot):
+    post = analysis.year_posthoc(data.by_state(data.load(snapshot)))
+    assert list(post["Comparison"]) == ["2020 vs 2021", "2021 vs 2022", "2020 vs 2022"]
+    assert post.loc[0, "States higher in later year"].endswith(f"/{len(STATES) + 1}")  # + New York (from NYC)
+
+
+def test_population_file_matches_census_total():
+    pop = data.load_population()
+    assert list(pop.index) == data.AGE_ORDER
+    # Census Vintage 2025, U.S. resident population on July 1, 2021 (all ages, both sexes)
+    assert pop[2021].sum() == 332_100_166

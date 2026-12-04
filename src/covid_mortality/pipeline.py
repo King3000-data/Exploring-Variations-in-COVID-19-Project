@@ -16,24 +16,37 @@ def run(path: Path = data.SNAPSHOT, fig_dir: Path = ROOT / "figures", out_dir: P
     df = data.load(path)
     states = data.by_state(df)
     nat = data.national(df)
+    pop = data.load_population()
 
     results = analysis.run_all(states)
+    age_post = analysis.age_posthoc(states)
+    year_post = analysis.year_posthoc(states)
     summary = analysis.national_summary(nat)
+    rates = analysis.age_rates(nat, pop)
+    rates_year = analysis.rates_by_year(nat, pop)
 
     out_dir.mkdir(parents=True, exist_ok=True)
     results.to_csv(out_dir / "hypothesis_tests.csv", index=False)
-    summary["by_age"].to_csv(out_dir / "deaths_by_age.csv")
+    age_post.to_csv(out_dir / "age_posthoc.csv", index=False)
+    year_post.to_csv(out_dir / "year_posthoc.csv", index=False)
+    rates.to_csv(out_dir / "death_rates_by_age.csv")
+    rates_year.to_csv(out_dir / "death_rates_by_age_year.csv")
     summary["condition_share"].to_csv(out_dir / "condition_share.csv")
 
-    plots.deaths_by_age(summary["by_age"], fig_dir)
-    plots.year_age_heatmap(summary["by_year_age"], fig_dir)
+    plots.age_risk(rates, fig_dir)
+    plots.rate_heatmap(rates_year, fig_dir)
     plots.condition_share(summary["condition_share"], fig_dir)
 
-    with pd.option_context("display.width", 200, "display.max_columns", 10):
+    with pd.option_context("display.width", 200, "display.max_columns", 12):
         print(f"Total U.S. COVID-19 deaths 2020-2022: {summary['total']:,.0f}\n")
         print(results.to_string(index=False))
-        print("\nTop contributing conditions:")
-        print((summary["condition_share"].head(8) * 100).round(1).to_string())
+        print("\nAge groups vs next-younger group:\n" + age_post.to_string(index=False))
+        print("\nYear comparisons:\n" + year_post.to_string(index=False))
+        print("\nDeaths per 100,000 person-years, 2020-2022:")
+        print(rates[["Deaths", "Rate", "RateRatio", "ShareOfDeaths"]].round(3).to_string())
+        print("\nDeaths per 100,000 by year:\n" + rates_year.round(1).to_string())
+        print("\nTop contributing conditions (% of COVID-19 deaths):")
+        print((summary["condition_share"].head(10) * 100).round(1).to_string())
     return results
 
 
