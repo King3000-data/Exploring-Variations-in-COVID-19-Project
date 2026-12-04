@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Exploring Variations in U.S. COVID-19 Mortality</title>
+<!-- Source of reports/covid-mortality-report.pdf. Print to PDF (A4) from a browser, or run
+     `node reports/build_pdf.mjs`. Numbers come from `python -m covid_mortality.pipeline`. -->
+<style>
+  @page { size: A4; margin: 16mm 16mm 18mm; }
+  :root { --text: #191919; --muted: #5f5f5f; --line: #e3e3e3; --accent: #257de0; --soft: #f3f8fe; }
+  * { box-sizing: border-box; }
+  body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--text); font-size: 10.5pt; line-height: 1.45; margin: 0; }
+  h1 { font-size: 22pt; line-height: 1.15; margin: 0 0 4pt; letter-spacing: -0.01em; }
+  h2 { font-size: 13.5pt; margin: 18pt 0 6pt; }
+  h3 { font-size: 11pt; margin: 12pt 0 4pt; }
+  p { margin: 0 0 7pt; }
+  .byline { color: var(--muted); font-size: 9.5pt; margin-bottom: 14pt; }
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10pt; margin: 12pt 0 4pt; }
+  .kpi { background: var(--soft); border-radius: 6pt; padding: 10pt 12pt; }
+  .kpi b { display: block; font-size: 22pt; color: var(--accent); line-height: 1.1; }
+  .kpi span { font-size: 9pt; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; margin: 6pt 0 8pt; font-size: 9.5pt; }
+  th, td { padding: 5pt 6pt; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.03em; }
+  td.n, th.n { text-align: right; white-space: nowrap; }
+  td:first-child { white-space: nowrap; }
+  .swatch { display: inline-block; width: 8pt; height: 8pt; border-radius: 2pt; margin-right: 5pt; vertical-align: 0; }
+  img { width: 100%; display: block; margin: 6pt 0 2pt; }
+  table.compact td, table.compact th { padding: 3pt 6pt; }
+  .caption { font-size: 8.5pt; color: var(--muted); margin-bottom: 8pt; }
+  .page { break-after: page; }
+  .note { font-size: 8.5pt; color: var(--muted); border-top: 1px solid var(--line); padding-top: 6pt; margin-top: 14pt; }
+  ol { padding-left: 16pt; margin: 0 0 8pt; }
+  li { margin-bottom: 4pt; }
+</style>
+</head>
+<body>
+
+<section class="page">
+  <h1>Exploring Variations in U.S. COVID-19 Mortality</h1>
+  <div class="byline">Jared King · CDC/NCHS provisional death counts (2023-06-25 release) and U.S. Census population estimates · Updated December 2026</div>
+
+  <h2>Summary</h2>
+  <p>How did COVID-19 mortality vary by age, by year, and by the other conditions on the death certificate? I tested three hypotheses on the 1,094,501 U.S. COVID-19 deaths recorded from 2020 to 2022, using rank-based tests that compare each state only with itself, and turned the counts into risk with Census population estimates.</p>
+
+  <div class="kpis">
+    <div class="kpi"><b>1,170×</b><span>the death rate for people 85+ compared with people under 25 (1,527 vs 1.3 per 100,000 per year)</span></div>
+    <div class="kpi"><b>75%</b><span>of deaths were people 65 and older, who are 17% of the population</span></div>
+    <div class="kpi"><b>47%</b><span>of COVID-19 death certificates also list influenza or pneumonia</span></div>
+  </div>
+
+  <h2>Age: the dominant risk factor</h2>
+  <img src="../figures/deaths-by-age.png" alt="Share of deaths and death rate per 100,000 by age group" style="width:86%; margin:auto">
+  <table class="compact">
+    <tr><th>Age</th><th class="n">Deaths 2020–22</th><th class="n">Share</th><th class="n">Per 100,000 per year</th><th class="n">× under-25 rate</th></tr>
+    <tr><td>0–24</td><td class="n">4,107</td><td class="n">0.4%</td><td class="n">1.3</td><td class="n">1</td></tr>
+    <tr><td>25–34</td><td class="n">12,057</td><td class="n">1.1%</td><td class="n">9.0</td><td class="n">7</td></tr>
+    <tr><td>35–44</td><td class="n">29,458</td><td class="n">2.7%</td><td class="n">23</td><td class="n">18</td></tr>
+    <tr><td>45–54</td><td class="n">70,072</td><td class="n">6.4%</td><td class="n">58</td><td class="n">44</td></tr>
+    <tr><td>55–64</td><td class="n">155,675</td><td class="n">14.2%</td><td class="n">121</td><td class="n">93</td></tr>
+    <tr><td>65–74</td><td class="n">247,434</td><td class="n">22.6%</td><td class="n">242</td><td class="n">185</td></tr>
+    <tr><td>75–84</td><td class="n">284,334</td><td class="n">26.0%</td><td class="n">556</td><td class="n">424</td></tr>
+    <tr><td>85+</td><td class="n">291,341</td><td class="n">26.6%</td><td class="n"><b>1,527</b></td><td class="n"><b>1,166</b></td></tr>
+  </table>
+  <div class="caption">The death rate rises 2 to 2.7 times with each decade of age. 23 deaths with no recorded age are in the total but not in this table.</div>
+</section>
+
+<section class="page">
+  <h2>Year: 2021 was the deadliest year for everyone under 85</h2>
+  <img src="../figures/year-age-heatmap.png" alt="Deaths per 100,000 by age and year" style="width:86%; margin:auto">
+  <p>For people 85 and older, 2020 was worse (1,943 vs 1,501 per 100,000). Deaths then fell in 2022 in 50 of 52 jurisdictions, a median drop of 40%.</p>
+
+  <h2>Conditions on the death certificate</h2>
+  <img src="../figures/contributing-conditions.png" alt="Share of COVID-19 deaths listing each other condition" style="width:90%; margin:auto">
+  <p>Influenza and pneumonia appear on 47% of COVID-19 death certificates, five times the share for chronic lower respiratory disease (9%). A listed condition shows it was present, not that it caused the death.</p>
+</section>
+
+<section class="page">
+  <h2>Hypothesis tests</h2>
+  <table>
+    <tr><th>Hypothesis</th><th>Test</th><th class="n">Statistic</th><th class="n">p-value</th><th>Effect size</th></tr>
+    <tr><td>H1: deaths rise with age</td><td>Page's L trend test, blocked by state-year (n = 156)</td><td class="n">31,541</td><td class="n">1.0e-219</td><td>trend correlation 0.96</td></tr>
+    <tr><td>H1: deaths differ by age</td><td>Friedman, blocked by state-year (n = 156)</td><td class="n">1,031</td><td class="n">2.2e-218</td><td>Kendall's W 0.94</td></tr>
+    <tr><td>H2: flu/pneumonia &gt; CLRD</td><td>Wilcoxon signed-rank, one-sided, paired by state-year (n = 156)</td><td class="n">12,090</td><td class="n">1.7e-27</td><td>median ratio 4.1×; higher in 155 of 156</td></tr>
+    <tr><td>H3: deaths differ by year</td><td>Friedman, paired by state (n = 52)</td><td class="n">56.6</td><td class="n">5.2e-13</td><td>Kendall's W 0.54</td></tr>
+  </table>
+  <p>All three hypotheses are supported. The one state-year where influenza and pneumonia did not outnumber CLRD is Vermont in 2020, a tie (30 and 30).</p>
+
+  <h3>Follow-up comparisons (Holm-corrected)</h3>
+  <table>
+    <tr><th>Comparison</th><th class="n">Older group had more deaths</th><th class="n">p (Holm)</th></tr>
+    <tr><td>25–34 vs 0–24</td><td class="n">131 of 156 state-years</td><td class="n">4.5e-23</td></tr>
+    <tr><td>35–44 vs 25–34</td><td class="n">149 of 156</td><td class="n">1.3e-25</td></tr>
+    <tr><td>45–54 vs 35–44</td><td class="n">153 of 156</td><td class="n">3.7e-26</td></tr>
+    <tr><td>55–64 vs 45–54</td><td class="n">155 of 156</td><td class="n">2.1e-26</td></tr>
+    <tr><td>65–74 vs 55–64</td><td class="n">156 of 156</td><td class="n">1.7e-26</td></tr>
+    <tr><td>75–84 vs 65–74</td><td class="n">125 of 156</td><td class="n">1.1e-15</td></tr>
+    <tr><td>85+ vs 75–84</td><td class="n">85 of 156</td><td class="n">0.37</td></tr>
+  </table>
+  <p>The 85+ group did not have more deaths than the 75–84 group, because there are 2.7 times as many people aged 75–84. Per person, the 85+ death rate is 2.75 times higher.</p>
+  <table>
+    <tr><th>Comparison</th><th class="n">Median change</th><th class="n">States higher in later year</th><th class="n">p (Holm)</th></tr>
+    <tr><td>2020 → 2021</td><td class="n">+34%</td><td class="n">37 of 52</td><td class="n">0.002</td></tr>
+    <tr><td>2021 → 2022</td><td class="n">−40%</td><td class="n">2 of 52</td><td class="n">2.5e-9</td></tr>
+    <tr><td>2020 → 2022</td><td class="n">−32%</td><td class="n">9 of 52</td><td class="n">6.2e-7</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Method</h2>
+  <ol>
+    <li><b>Data:</b> the yearly rows of NCHS <i>Conditions Contributing to COVID-19 Deaths, by State and Age</i>. The monthly and cumulative rows repeat the same deaths and are not used. The national row gives totals and rates; the 52 jurisdictions (50 states, DC and Puerto Rico, with New York City merged into New York) give the tests.</li>
+    <li><b>Counts vs. risk:</b> counts show where deaths happened but also reflect group size. Rates divide national deaths by Census Vintage 2025 resident population estimates for each age group and year, so they measure risk. Their 95% confidence intervals are too narrow to see.</li>
+    <li><b>Tests:</b> death counts are skewed and scale with state size, so every test is rank-based and compares each state only with itself. Age has a natural order, so Page's L test checks the specific claim that deaths rise with age. Pairwise follow-ups use Holm's correction.</li>
+    <li><b>Suppressed counts:</b> NCHS hides counts from 1 to 9 (33% of under-25 cells, under 1% of cells for ages 45+). A hidden count is always smaller than a reported one, so it is ranked as 5. All 156 state-years stay in, instead of dropping the small cells and biasing the youngest groups upward.</li>
+  </ol>
+  <h3>Limits</h3>
+  <p>These are provisional counts from the 2023-06-25 release. Rates are national and crude within each age band; state rates by age would need state population by age. 2023 covers January to June only and is shown but not tested.</p>
+
+  <div class="note">
+    Code, tests and every chart: github.com/King3000-data/Exploring-Variations-in-COVID-19-Project. Data: National Center for Health Statistics, <i>Conditions Contributing to COVID-19 Deaths, by State and Age, Provisional 2020–2023</i> (data.cdc.gov/d/hk9y-quqm); U.S. Census Bureau, NC-EST2025-AGESEX-RES. Both public domain.
+  </div>
+</section>
+
+</body>
+</html>

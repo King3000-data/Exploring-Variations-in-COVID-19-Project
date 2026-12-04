@@ -7,12 +7,17 @@ from pathlib import Path
 
 import pandas as pd
 
-from . import analysis, data, plots
+from . import analysis, data, export, plots
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def run(path: Path = data.SNAPSHOT, fig_dir: Path = ROOT / "figures", out_dir: Path = ROOT / "output") -> pd.DataFrame:
+def run(
+    path: Path = data.SNAPSHOT,
+    fig_dir: Path = ROOT / "figures",
+    out_dir: Path = ROOT / "output",
+    export_json: Path | None = None,
+) -> pd.DataFrame:
     df = data.load(path)
     states = data.by_state(df)
     nat = data.national(df)
@@ -37,6 +42,10 @@ def run(path: Path = data.SNAPSHOT, fig_dir: Path = ROOT / "figures", out_dir: P
     plots.rate_heatmap(rates_year, fig_dir)
     plots.condition_share(summary["condition_share"], fig_dir)
 
+    if export_json:
+        export.write(export.build(states, nat, pop), export_json)
+        print(f"Wrote {export_json}\n")
+
     with pd.option_context("display.width", 200, "display.max_columns", 12):
         print(f"Total U.S. COVID-19 deaths 2020-2022: {summary['total']:,.0f}\n")
         print(results.to_string(index=False))
@@ -53,10 +62,13 @@ def run(path: Path = data.SNAPSHOT, fig_dir: Path = ROOT / "figures", out_dir: P
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--refresh", action="store_true", help="Download the latest CDC release first")
+    p.add_argument(
+        "--export-json", type=Path, help="Also write every result the portfolio page shows to this JSON file"
+    )
     args = p.parse_args()
     if args.refresh:
         data.refresh()
-    run()
+    run(export_json=args.export_json)
 
 
 if __name__ == "__main__":

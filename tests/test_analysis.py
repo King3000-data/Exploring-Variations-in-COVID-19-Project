@@ -129,3 +129,17 @@ def test_population_file_matches_census_total():
     assert list(pop.index) == data.AGE_ORDER
     # Census Vintage 2025, U.S. resident population on July 1, 2021 (all ages, both sexes)
     assert pop[2021].sum() == 332_100_166
+
+
+def test_export_matches_analysis(snapshot, tmp_path):
+    from covid_mortality import export
+
+    df = data.load(snapshot)
+    pop = pd.DataFrame({y: [1_000_000] * len(data.AGE_ORDER) for y in [2020, 2021, 2022, 2023]}, index=data.AGE_ORDER)
+    payload = export.build(data.by_state(df), data.national(df), pop)
+    export.write(payload, tmp_path / "covid.json")
+    rates = analysis.age_rates(data.national(df), pop)
+    assert [r["deaths"] for r in payload["rates"]] == rates["Deaths"].astype(int).tolist()
+    assert len(payload["tests"]) == 4
+    assert len(payload["states"]) == len(STATES) + 1
+    assert all(len(s["byAge"]) == len(data.AGE_ORDER) for s in payload["states"])

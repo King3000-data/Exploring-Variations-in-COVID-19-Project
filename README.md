@@ -39,6 +39,10 @@ All three hypotheses are supported. The one state-year where influenza and pneum
 
 ![Conditions listed on COVID-19 death certificates](figures/contributing-conditions.png)
 
+## Report
+
+A four-page write-up with every chart, the test results and the method: [reports/covid-mortality-report.pdf](reports/covid-mortality-report.pdf). There is also an [interactive version](https://portfolio-jk-xi.vercel.app/projects/covid) on my portfolio.
+
 ## Run it
 
 ```bash
@@ -48,7 +52,7 @@ PYTHONPATH=src python -m covid_mortality.pipeline            # uses the bundled 
 PYTHONPATH=src python -m covid_mortality.pipeline --refresh  # downloads the latest CDC release first
 ```
 
-Outputs go to `output/` (test table, follow-up comparisons, death rates by age and year, condition shares) and `figures/`.
+Outputs go to `output/` (test table, follow-up comparisons, death rates by age and year, condition shares) and `figures/`. Add `--export-json covid.json` to also write every number shown on the [interactive project page](https://portfolio-jk-xi.vercel.app/projects/covid).
 
 ## Tests
 
@@ -66,10 +70,12 @@ src/covid_mortality/
   data.py       load, clean, de-duplicate jurisdictions, refresh from CDC
   analysis.py   H1–H3 tests, effect sizes, Holm-corrected follow-ups, death rates
   plots.py      README figures
+  export.py     JSON export for the portfolio page
   pipeline.py   end-to-end CLI
 data/           yearly extract of the 2023-06-25 CDC release (370 KB, gzip)
                 and Census population by age group, 2020–2023
 tests/          pytest suite (synthetic data)
+reports/        PDF report and its HTML source
 ```
 
 ## Data
